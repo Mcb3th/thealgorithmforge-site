@@ -36,6 +36,12 @@ export function mountWorkforce(root, client) {
         const message=node('p'); message.setAttribute('role','status'); form.append(message);
         form.onsubmit=async event=>{event.preventDefault(); if(!confirm('Save client permissions for '+member.display_name+'?'))return;save.disabled=true;try{await rpc('workforce_set_assignment',{p_user_id:member.user_id,p_client_id:clientId.value.trim(),p_permissions:fields.filter(([,input])=>input.checked).map(([key])=>key)});await refresh();}catch{message.textContent='Unable to save assignment.';save.disabled=false;}};
         card.append(form);
+        for(const assignment of member.assignments) {
+          const revoke=node('button','Remove assignment: '+clientName(assignment.client_id)); revoke.type='button';
+          revoke.onclick=async()=>{if(!confirm('Revoke all access to '+clientName(assignment.client_id)+' for '+member.display_name+'?'))return;revoke.disabled=true;try{await rpc('workforce_remove_assignment',{p_user_id:member.user_id,p_client_id:assignment.client_id});await refresh();}catch{revoke.disabled=false;message.textContent='Unable to remove assignment.';}};
+          card.append(revoke);
+        }
+
         const button=node('button',member.status==='active'?'Suspend':'Activate'); button.type='button';
         button.onclick=async()=>{ if(!confirm(button.textContent+' '+member.display_name+'?')) return; button.disabled=true; try {await rpc('workforce_set_status',{p_user_id:member.user_id,p_status:member.status==='active'?'suspended':'active'}); await refresh();} catch {button.disabled=false; card.append(node('p','Unable to change account status.'));} };
         card.append(button); root.append(card);
