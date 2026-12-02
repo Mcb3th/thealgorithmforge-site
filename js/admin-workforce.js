@@ -14,6 +14,15 @@ export function mountWorkforce(root, client) {
       if(current !== generation) return;
       root.replaceChildren(node('h2','Team Management'));
       const reload = node('button','Refresh'); reload.type='button'; reload.onclick=refresh; root.append(reload);
+      const enrollment=node('form'); enrollment.className='workforce-member';
+      enrollment.append(node('h3','Enroll existing authentication identity'),node('p','New agents start suspended with no client permissions. This does not create a login.'));
+      const nameLabel=node('label','Display name'); const name=node('input'); name.required=true; name.maxLength=120; nameLabel.append(name);
+      const identityLabel=node('label','Authentication user ID'); const identity=node('input'); identity.required=true; identity.pattern='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'; identityLabel.append(identity);
+      const enroll=node('button','Enroll suspended agent'); enroll.type='submit';
+      const enrollmentMessage=node('p'); enrollmentMessage.setAttribute('role','status');
+      enrollment.append(nameLabel,identityLabel,enroll,enrollmentMessage);
+      enrollment.onsubmit=async event=>{event.preventDefault();if(!confirm('Enroll '+name.value.trim()+' as a suspended agent?'))return;enroll.disabled=true;try{await rpc('workforce_enroll_member',{p_user_id:identity.value.trim(),p_display_name:name.value.trim()});await refresh();}catch{enrollmentMessage.textContent='Unable to enroll identity. Verify the ID and membership.';enroll.disabled=false;}};
+      root.append(enrollment);
       for(const member of members) {
         const card = node('article'); card.className='workforce-member';
         card.append(node('h3',member.display_name),node('p',member.role+' · '+member.status));
