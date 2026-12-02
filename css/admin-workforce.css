@@ -1,0 +1,28 @@
+/* Development review: scoped to the workforce dashboard. */
+#workforceView { --wf-border: rgba(128,128,128,.35); }
+#workforceView .workforce-member {
+  border: 1px solid var(--wf-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+#workforceView h2, #workforceView h3 { margin-block: 0 0.75rem; }
+#workforceView p { margin-block: .5rem; }
+#workforceView button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--wf-border);
+  border-radius: 6px;
+  padding: .65rem 1rem;
+  cursor: pointer;
+}
+#workforceView button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+#workforceView button:disabled { opacity: .55; cursor: wait; }
+#workforceView ul { padding-inline-start: 1.25rem; overflow-wrap: anywhere; }
+#workforceView li { padding-block: .5rem; border-bottom: 1px solid var(--wf-border); }
+@media (max-width: 600px) {
+  #workforceView .workforce-member { padding: .85rem; }
+  #workforceView button { min-height: 44px; }
+}
