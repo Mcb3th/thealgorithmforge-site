@@ -1018,12 +1018,32 @@ let adminNotificationSubscription =
 let currentView =
   "dashboard";
 
+let workforceAllowed = false;
+let workforceCleanup = null;
+let workforceGeneration = 0;
+function clearWorkforce() {
+  workforceGeneration++;
+  workforceCleanup?.(); workforceCleanup = null;
+  document.getElementById("workforceView")?.replaceChildren();
+}
+async function authorizeWorkforce() {
+  const generation = workforceGeneration;
+  const userId = currentUser?.id;
+  try {
+    const {error} = await supabaseClient.rpc("workforce_list_members");
+    if (generation !== workforceGeneration || currentUser?.id !== userId || adminApp.hidden) return;
+    workforceAllowed = !error && Boolean(userId);
+    document.getElementById("workforceNav").hidden = !workforceAllowed;
+    if (workforceAllowed && window.location.hash === "#workforce") showAdminView("workforce");
+  } catch { /* Fail closed. */ }
+}
 const validAdminViews =
   new Set([
     "dashboard",
     "clients",
     "tasks",
     "content",
+    "workforce",
   ]);
 
 
@@ -1275,6 +1295,9 @@ let editingContentId =
 // =========================================================
 
 function hideAllRootViews() {
+  clearWorkforce();
+  workforceAllowed = false;
+  document.getElementById("workforceNav").hidden = true;
   authLoading.hidden =
     true;
 
@@ -1349,6 +1372,7 @@ showAdminView(
 restoreAdminNestedRoute();
 
   loadDashboardSummary();
+  void authorizeWorkforce();
 }
 
 
@@ -15891,6 +15915,14 @@ function showAdminView(
   viewName,
   options = {}
 ) {
+  clearWorkforce();
+  if (viewName === "workforce" && !workforceAllowed) viewName = "dashboard";
+  if (viewName === "workforce") {
+    const generation = workforceGeneration;
+    import("./admin-workforce.js").then(module => {
+      if (generation === workforceGeneration && workforceAllowed && !adminApp.hidden) workforceCleanup = module.mountWorkforce(document.getElementById("workforceView"), supabaseClient);
+    }).catch(() => { if (generation === workforceGeneration) document.getElementById("workforceView").textContent = "Team Management unavailable."; });
+  }
 
   currentView =
   validAdminViews.has(
@@ -16129,6 +16161,7 @@ function getViewTitle(
 
     content:
       "CONTENT",
+    workforce: "TEAM MANAGEMENT",
 
   };
 
