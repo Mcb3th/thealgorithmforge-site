@@ -44,3 +44,22 @@
 #agentWorkspace article p{white-space:pre-wrap}
 #agentWorkspace #agentLogin{max-width:420px}
 @media(max-width:600px){#agentWorkspace{margin:8px;padding:16px}}
+
+/* Workforce controls: AF palette and responsive spacing. */
+#workforceView .workforce-member{background:#faf8f3;border-color:#d8d3c9;box-shadow:0 3px 12px #201a1210}
+#workforceView form{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+#workforceView form h3,#workforceView form p{flex-basis:100%}
+#workforceView label{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+#workforceView input:not([type=checkbox]),#workforceView select{font:inherit;padding:9px 12px;border:1px solid #aaa49a;border-radius:6px;background:#fff;color:#222;max-width:100%}
+#workforceView input[type=checkbox]{accent-color:#b94b19;width:18px;height:18px}
+#workforceView button{margin:4px 8px 4px 0;background:#fff;color:#24201d}
+#workforceView button[type=submit]{background:#b94b19;color:#fff;border-color:#b94b19}
+#workforceView ul{list-style:none;padding:0;background:#faf8f3;border-radius:10px}
+#workforceView li{padding:12px 16px}
+#workforceView li p{font-size:.85rem;color:#655f56}
+#agentWorkspace{background:#191919;border-color:#3d3833;color:#f5efe6;box-shadow:0 12px 36px #201a1220}
+#agentWorkspace input,#agentWorkspace select,#agentWorkspace textarea{background:#252321;border-color:#71665c}
+#agentWorkspace button{background:#b94b19;border-color:#d76b36;color:white}
+#agentWorkspace article{background:#242220;border-color:#51483f}
+#agentWorkspace :focus-visible{outline-color:#ef9a61}
+@media(max-width:600px){#workforceView form{align-items:stretch;flex-direction:column}#workforceView label{max-width:100%}}
