@@ -63,3 +63,10 @@
 #agentWorkspace article{background:#242220;border-color:#51483f}
 #agentWorkspace :focus-visible{outline-color:#ef9a61}
 @media(max-width:600px){#workforceView form{align-items:stretch;flex-direction:column}#workforceView label{max-width:100%}}
+
+#agentWorkspace .agent-brand{display:flex;align-items:center;gap:20px;padding-bottom:20px;border-bottom:1px solid #51483f;margin-bottom:20px}
+#agentWorkspace .agent-brand img{width:100px;height:100px;object-fit:contain}
+#agentWorkspace .agent-brand h1{margin:0;color:#fff}
+#agentWorkspace .agent-brand p{margin:6px 0 0;color:#d3bda9;font-size:.9rem}
+#workforceNav svg{flex-shrink:0}
+@media(max-width:600px){#agentWorkspace .agent-brand{gap:12px}#agentWorkspace .agent-brand img{width:64px;height:64px}}
