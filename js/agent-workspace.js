@@ -8,13 +8,15 @@ async function rpc(name,args={}){const {data,error}=await client.rpc(name,args);
 function clear(){activeUserId=null;generation++;selection++;panel.hidden=true;login.hidden=false;clients.replaceChildren();content.replaceChildren();}
 async function openClient(c){
  const g=generation,s=++selection;content.replaceChildren(node("h2",c.business_name));
+ let permissions;try{permissions=await rpc("agent_get_permissions",{p_client_id:c.client_id});}catch{if(g===generation&&s===selection)status.textContent="Permissions unavailable.";return;}if(g!==generation||s!==selection)return;
  const form=node("form"),title=node("input"),caption=node("textarea"),type=node("select"),save=node("button","Create private draft");
  title.required=true;title.maxLength=250;title.placeholder="Draft title";caption.maxLength=20000;caption.placeholder="Caption";
  for(const t of ["static_post","carousel","short_form_video","story","other"])type.append(new Option(t,t));
  for(const [label,input] of [["Title",title],["Content type",type],["Caption",caption]]){const l=node("label",label);l.append(input);form.append(l);}
- form.append(save);content.append(form);
+ form.append(save);if(permissions.includes('drafts.create'))content.append(form);
  form.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{await rpc("agent_create_draft",{p_client_id:c.client_id,p_title:title.value,p_content_type:type.value,p_caption:caption.value});if(g===generation&&s===selection)await openClient(c);}catch{if(g===generation&&s===selection)status.textContent="Draft creation denied or unavailable.";}finally{save.disabled=false;}};
- try{const rows=await rpc("agent_get_content",{p_client_id:c.client_id});if(g!==generation||s!==selection)return;for(const row of rows){const article=node("article");article.append(node("h3",row.title),node("p",row.status),node("p",row.caption||""));if(row.status==="draft"&&row.approval_status==="not_requested"&&row.created_by===activeUserId){
+ if(!permissions.includes("content.read"))return;
+ try{const rows=await rpc("agent_get_content",{p_client_id:c.client_id});if(g!==generation||s!==selection)return;for(const row of rows){const article=node("article");article.append(node("h3",row.title),node("p",row.status),node("p",row.caption||""));if(permissions.includes("drafts.edit")&&row.status==="draft"&&row.approval_status==="not_requested"&&row.created_by===activeUserId){
  const edit=node("form"),t=node("input"),cap=node("textarea"),submit=node("button","Save draft changes");
  t.value=row.title;t.required=true;t.maxLength=250;t.setAttribute("aria-label","Draft title");
  cap.value=row.caption||"";cap.maxLength=20000;cap.setAttribute("aria-label","Draft caption");
