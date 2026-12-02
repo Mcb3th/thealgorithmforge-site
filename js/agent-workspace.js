@@ -19,7 +19,7 @@ async function openClient(c){
  t.value=row.title;t.required=true;t.maxLength=250;t.setAttribute("aria-label","Draft title");
  cap.value=row.caption||"";cap.maxLength=20000;cap.setAttribute("aria-label","Draft caption");
  edit.append(t,cap,submit);article.append(edit);
- edit.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{await rpc("agent_update_draft",{p_client_id:c.client_id,p_content_id:row.id,p_title:t.value,p_caption:cap.value});if(g===generation&&s===selection)await openClient(c);}catch{if(g===generation&&s===selection)status.textContent="Draft update denied or unavailable.";}finally{submit.disabled=false;}};
+ edit.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{await rpc("agent_update_draft",{p_client_id:c.client_id,p_id:row.id,p_title:t.value,p_caption:cap.value});if(g===generation&&s===selection)await openClient(c);}catch{if(g===generation&&s===selection)status.textContent="Draft update denied or unavailable.";}finally{submit.disabled=false;}};
  }content.append(article);}}catch{if(g===generation&&s===selection)content.append(node("p","Content reading denied or unavailable."));}
 }
 async function restore(){clear();const g=generation;try{const {data,error}=await client.auth.getUser();if(error||!data.user)return;const rows=await rpc("agent_get_clients");if(g!==generation)return;activeUserId=data.user.id;login.hidden=true;panel.hidden=false;status.textContent="Signed in";for(const c of rows){const b=node("button",c.business_name);b.type="button";b.onclick=()=>openClient(c);clients.append(b);}if(!rows.length)clients.append(node("p","No accessible clients."));}catch{if(g===generation)status.textContent="Workspace access denied or unavailable.";}}
