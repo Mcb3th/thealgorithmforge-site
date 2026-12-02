@@ -26,3 +26,21 @@
   #workforceView .workforce-member { padding: .85rem; }
   #workforceView button { min-height: 44px; }
 }
+
+/* Standalone agent workspace */
+#agentWorkspace{box-sizing:border-box;max-width:1000px;margin:40px auto;padding:24px;font-family:system-ui,sans-serif;color:#e8edf5;background:#141c29;border:1px solid #344155;border-radius:16px;color-scheme:dark}
+#agentWorkspace *{box-sizing:border-box}
+#agentWorkspace [hidden],#workforceNav[hidden],#workforceView[hidden]{display:none!important}
+#agentWorkspace h1{font-size:clamp(1.4rem,3vw,2rem);margin-top:0}
+#agentWorkspace form{display:grid;gap:12px;margin:16px 0}
+#agentWorkspace label{display:grid;gap:6px}
+#agentWorkspace input,#agentWorkspace select,#agentWorkspace textarea{width:100%;padding:12px;background:#0d1420;color:#fff;border:1px solid #536078;border-radius:8px;font:inherit}
+#agentWorkspace textarea{min-height:120px;resize:vertical}
+#agentWorkspace button{padding:10px 16px;border:1px solid #6c8eb8;background:#263e60;color:#fff;border-radius:8px;font:inherit;cursor:pointer}
+#agentWorkspace button:disabled{opacity:.5;cursor:wait}
+#agentWorkspace :focus-visible{outline:3px solid #8fc5ff;outline-offset:3px}
+#agentWorkspace #agentClients{display:flex;flex-wrap:wrap;gap:8px}
+#agentWorkspace article{margin:16px 0;padding:16px;border:1px solid #344155;border-radius:12px;background:#1b2637;overflow-wrap:anywhere}
+#agentWorkspace article p{white-space:pre-wrap}
+#agentWorkspace #agentLogin{max-width:420px}
+@media(max-width:600px){#agentWorkspace{margin:8px;padding:16px}}
