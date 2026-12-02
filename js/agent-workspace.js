@@ -35,9 +35,9 @@ async function revalidate(){
  if(!activeUserId||checking)return;
  checking=true;const g=generation,s=selection,c=selectedClient;
  try{
-  const rows=await rpc("agent_get_clients");
+  const ids=await rpc("agent_check_access");
   if(g!==generation)return;
-  const snapshot=JSON.stringify(rows.map(x=>x.client_id).sort());
+  const snapshot=JSON.stringify([...ids].sort());
   if(snapshot!==clientSnapshot){await restore();return;}
   if(c&&selectedPermissions!==null){
    const permissions=await rpc("agent_get_permissions",{p_client_id:c.client_id});
