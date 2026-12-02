@@ -8,6 +8,8 @@ export function mountWorkforce(root, client) {
     root.replaceChildren(node('p','Loading team management…'));
     try {
       const members = await rpc('workforce_list_members');
+      const clients = await rpc('workforce_list_clients');
+      const clientName = id => clients.find(c=>c.client_id===id)?.business_name || 'Unavailable client';
       const activity = await rpc('workforce_get_activity',{p_limit:50});
       if(current !== generation) return;
       root.replaceChildren(node('h2','Team Management'));
@@ -15,15 +17,12 @@ export function mountWorkforce(root, client) {
       for(const member of members) {
         const card = node('article'); card.className='workforce-member';
         card.append(node('h3',member.display_name),node('p',member.role+' · '+member.status));
-        for(const assignment of member.assignments) card.append(node('p',assignment.client_id+': '+assignment.permissions.join(', ')));
+        for(const assignment of member.assignments) card.append(node('p',clientName(assignment.client_id)+': '+assignment.permissions.join(', ')));
         const permissions = [['clients.read','View client information'],['content.read','View content'],['drafts.create','Create drafts'],['drafts.edit','Edit own drafts']];
         const form = node('form'); form.className='workforce-assignment';
-        const clientLabel=node('label','Client ID'); const clientId=node('input'); clientId.required=true; clientId.placeholder='Client UUID'; clientLabel.append(clientId); form.append(clientLabel);
-        const existing=node('select'); existing.append(new Option('New assignment',''));
-        for(const assignment of member.assignments) existing.append(new Option(assignment.client_id,assignment.client_id));
-        form.append(existing);
+        const clientLabel=node('label','Client'); const clientId=node('select'); clientId.required=true; clientId.append(new Option('Select a business','')); for(const c of clients) clientId.append(new Option(c.business_name,c.client_id)); clientLabel.append(clientId); form.append(clientLabel);
         const fields=permissions.map(([key,label])=>{const wrap=node('label'); const input=node('input'); input.type='checkbox'; wrap.append(input,document.createTextNode(' '+label)); form.append(wrap); return [key,input];});
-        existing.onchange=()=>{clientId.value=existing.value;const assignment=member.assignments.find(a=>a.client_id===existing.value);for(const [key,input] of fields) input.checked=Boolean(assignment?.permissions.includes(key));};
+        clientId.onchange=()=>{const assignment=member.assignments.find(a=>a.client_id===clientId.value);for(const [key,input] of fields) input.checked=Boolean(assignment?.permissions.includes(key));};
         const save=node('button','Save assignment'); save.type='submit'; form.append(save);
         const message=node('p'); message.setAttribute('role','status'); form.append(message);
         form.onsubmit=async event=>{event.preventDefault(); if(!confirm('Save client permissions for '+member.display_name+'?'))return;save.disabled=true;try{await rpc('workforce_set_assignment',{p_user_id:member.user_id,p_client_id:clientId.value.trim(),p_permissions:fields.filter(([,input])=>input.checked).map(([key])=>key)});await refresh();}catch{message.textContent='Unable to save assignment.';save.disabled=false;}};
