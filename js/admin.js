@@ -18,11 +18,9 @@
 // SUPABASE CONFIG
 // =========================================================
 
-const SUPABASE_URL =
-  "https://dbujzfjwbzjrwaknvdax.supabase.co";
-
-const SUPABASE_PUBLISHABLE_KEY =
-  "sb_publishable_LaXzH-5gXws_N8LMfbf-6g_aInczyqT";
+// DEVELOPMENT BRANCH ONLY: restore production configuration before any release.
+const SUPABASE_URL = "https://cshieqpygwmafeydfuso.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_orFar6coBZsEvLKiavzD6A_5CZRem5r";
 
 
 // =========================================================
