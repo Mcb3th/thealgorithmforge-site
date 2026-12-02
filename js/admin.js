@@ -1019,17 +1019,18 @@ let currentView =
 let workforceAllowed = false;
 let workforceCleanup = null;
 let workforceGeneration = 0;
+let workforceSessionGeneration = 0;
 function clearWorkforce() {
   workforceGeneration++;
   workforceCleanup?.(); workforceCleanup = null;
   document.getElementById("workforceView")?.replaceChildren();
 }
 async function authorizeWorkforce() {
-  const generation = workforceGeneration;
+  const generation = ++workforceSessionGeneration;
   const userId = currentUser?.id;
   try {
     const {error} = await supabaseClient.rpc("workforce_list_members");
-    if (generation !== workforceGeneration || currentUser?.id !== userId || adminApp.hidden) return;
+    if (generation !== workforceSessionGeneration || currentUser?.id !== userId || adminApp.hidden) return;
     workforceAllowed = !error && Boolean(userId);
     document.getElementById("workforceNav").hidden = !workforceAllowed;
     if (workforceAllowed && window.location.hash === "#workforce") showAdminView("workforce");
@@ -1293,6 +1294,7 @@ let editingContentId =
 // =========================================================
 
 function hideAllRootViews() {
+  workforceSessionGeneration++;
   clearWorkforce();
   workforceAllowed = false;
   document.getElementById("workforceNav").hidden = true;
