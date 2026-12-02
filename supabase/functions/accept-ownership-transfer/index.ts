@@ -143,6 +143,15 @@ export default {
         }
 
 
+        // Reject workforce identities before reading transfer details.
+        const { data: workforceMember, error: workforceError } =
+          await ctx.supabaseAdmin.from("team_members")
+            .select("user_id").eq("user_id", currentUserId).maybeSingle();
+        if (workforceError) throw workforceError;
+        if (workforceMember) {
+          return Response.json({ error: "Workforce accounts cannot accept ownership transfers." }, { status: 403 });
+        }
+
         // ===============================================
         // LOAD TRANSFER REQUEST
         // ===============================================
