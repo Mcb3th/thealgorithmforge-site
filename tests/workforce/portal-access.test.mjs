@@ -1,4 +1,4 @@
-import { resolvePortalAccess } from "../../js/portal-access.js";
+import { resolvePortalAccess, canOpenPortalView, defaultPortalView } from "../../js/portal-access.js";
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const mock = (admin, workforce) => ({rpc: async name => name === "is_admin" ? admin : workforce});
 const ok = data => ({data,error:null});
@@ -12,4 +12,11 @@ assert((await resolvePortalAccess(mock(ok(false),ok([42])))).role === "denied","
 let failed=false;
 try { await resolvePortalAccess(mock(denied,ok([]))); } catch { failed=true; }
 assert(failed,"admin lookup failure must fail closed");
-console.log("Seven portal access tests passed");
+for (const view of ["dashboard","tasks","workforce","unknown"]) assert(!canOpenPortalView("agent",view),"agent denied "+view);
+for (const view of ["clients","content"]) assert(canOpenPortalView("agent",view),"agent allowed "+view);
+for (const view of ["dashboard","clients","tasks","content","workforce"]) assert(canOpenPortalView("admin",view),"admin allowed "+view);
+assert(!canOpenPortalView("denied","clients"),"denied identity");
+assert(defaultPortalView("agent")==="clients","agent landing");
+assert(defaultPortalView("admin")==="dashboard","admin landing");
+assert(defaultPortalView("denied")===null,"denied landing");
+console.log("22 portal access tests passed");
