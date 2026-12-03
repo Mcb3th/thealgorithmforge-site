@@ -12,3 +12,13 @@ export async function resolvePortalAccess(client) {
   }
   return { role: "agent", clientIds: workforce.data };
 }
+
+ // Navigation is a presentation restriction, not a substitute for database authorization.
+const agentViews = new Set(["clients", "content"]);
+export function canOpenPortalView(role, view) {
+  if (role === "admin") return ["dashboard","clients","tasks","content","workforce"].includes(view);
+  return role === "agent" && agentViews.has(view);
+}
+export function defaultPortalView(role) {
+  return role === "admin" ? "dashboard" : role === "agent" ? "clients" : null;
+}
