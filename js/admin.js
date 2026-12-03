@@ -1627,39 +1627,13 @@ function clearLoginError() {
 // =========================================================
 
 async function checkAdminAccess() {
-
   try {
-
-    const {
-      data,
-      error,
-    } =
-      await supabaseClient
-        .rpc(
-          "is_admin"
-        );
-
-
-    if (error) {
-
-      console.error(
-        "Admin authorization check failed:",
-        error
-      );
-
-      return false;
-    }
-
-
-    return data === true;
-
+    const { resolvePortalAccess } = await import("./portal-access.js");
+    const access = await resolvePortalAccess(supabaseClient);
+    // Keep agent entry disabled until restricted views are integrated.
+    return access.role === "admin";
   } catch (error) {
-
-    console.error(
-      "Admin authorization error:",
-      error
-    );
-
+    console.error("Portal authorization failed:", error);
     return false;
   }
 }
