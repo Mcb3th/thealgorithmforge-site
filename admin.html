@@ -431,7 +431,7 @@
 
           <div class="admin-user-details">
 
-            <span class="admin-user-role">
+            <span class="admin-user-role" id="adminUserRole">
               Administrator
             </span>
 
@@ -1075,6 +1075,13 @@
      <!-- =================================================
      CONTENT VIEW
 ================================================== -->
+
+<section class="admin-view agent-portal-view" id="agentPortalView" hidden>
+  <h2 id="agentPortalHeading">Assigned clients</h2>
+  <p id="agentPortalStatus" role="status"></p>
+  <div id="agentPortalClients"></div>
+  <div id="agentPortalContent"></div>
+</section>
 
 <section class="admin-view" id="workforceView" data-view="workforce" hidden></section>
 
@@ -2669,7 +2676,7 @@
        ADMIN APPLICATION
   ====================================================== -->
 
-  <script src="js/admin.js"></script>
+  <script type="module" src="js/admin.js"></script>
 
 </body>
 

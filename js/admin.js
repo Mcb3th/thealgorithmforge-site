@@ -1,3 +1,5 @@
+import { canOpenPortalView, defaultPortalView, resolvePortalAccess } from "./portal-access.js";
+
 // =========================================================
 // THE ALGORITHM FORGE
 // ADMIN DASHBOARD V1.4
@@ -1016,6 +1018,19 @@ let adminNotificationSubscription =
 let currentView =
   "dashboard";
 
+let portalRole = "denied";
+let agentView = null;
+let agentViewGeneration = 0;
+let portalAccessGeneration = 0;
+
+function clearAgentView() {
+  agentViewGeneration++;
+  agentView?.dispose();
+  agentView = null;
+  document.getElementById("agentPortalStatus").textContent = "";
+  document.getElementById("agentPortalView").hidden = true;
+}
+
 let workforceAllowed = false;
 let workforceCleanup = null;
 let workforceGeneration = 0;
@@ -1294,6 +1309,13 @@ let editingContentId =
 // =========================================================
 
 function hideAllRootViews() {
+  portalRole = "denied";
+  portalAccessGeneration++;
+  clearAgentView();
+  if (adminNotificationSubscription) {
+    void supabaseClient.removeChannel(adminNotificationSubscription);
+    adminNotificationSubscription = null;
+  }
   workforceSessionGeneration++;
   clearWorkforce();
   workforceAllowed = false;
@@ -1340,8 +1362,21 @@ function showUnauthorized() {
 }
 
 
-function showAdmin() {
+function showPortal(role) {
   hideAllRootViews();
+  portalRole = role;
+  document.getElementById("adminUserRole").textContent = role === "agent" ? "AI agent" : "Administrator";
+  document.getElementById("adminNotifications").hidden = role === "agent";
+  adminNavItems.forEach(button => {
+    button.hidden = button.dataset.adminView === "workforce" ||
+      (role === "agent" && !["clients", "content"].includes(button.dataset.adminView));
+  });
+  if (role === "agent") {
+    adminUserEmail.textContent = currentUser?.email || "";
+    showAgentPortalView(getAdminViewFromHash());
+    adminApp.hidden = false;
+    return;
+  }
 
   adminApp.hidden =
     false;
@@ -1518,11 +1553,10 @@ loginForm.addEventListener(
         data.user;
 
 
-      const authorized =
-        await checkAdminAccess();
-
-
-      if (!authorized) {
+      loginPassword.value = "";
+      const role = await checkPortalAccess(currentUser.id);
+      if (!role) return;
+      if (role === "denied") {
 
         showUnauthorized();
 
@@ -1530,14 +1564,10 @@ loginForm.addEventListener(
       }
 
 
-      loginPassword.value =
-        "";
-
-
       resetAdminData();
 
 
-      showAdmin();
+      showPortal(role);
 
     } catch (error) {
 
@@ -1626,15 +1656,14 @@ function clearLoginError() {
 // ADMIN AUTHORIZATION
 // =========================================================
 
-async function checkAdminAccess() {
+async function checkPortalAccess(userId) {
+  const generation = ++portalAccessGeneration;
   try {
-    const { resolvePortalAccess } = await import("./portal-access.js");
     const access = await resolvePortalAccess(supabaseClient);
-    // Keep agent entry disabled until restricted views are integrated.
-    return access.role === "admin";
+    return generation === portalAccessGeneration && currentUser?.id === userId ? access.role : null;
   } catch (error) {
     console.error("Portal authorization failed:", error);
-    return false;
+    return generation === portalAccessGeneration ? "denied" : null;
   }
 }
 
@@ -15068,12 +15097,10 @@ async function signOut() {
 
   try {
 
-    const {
-      error,
-    } =
-      await supabaseClient
-        .auth
-        .signOut();
+    hideAllRootViews();
+    authLoading.hidden = false;
+    const { error } = await supabaseClient.auth.signOut();
+
 
 
     if (error) {
@@ -15098,8 +15125,11 @@ async function signOut() {
 
 
     showLogin();
+    if (error) showLoginError("Sign-out failed. Sign in again to retry before leaving this device.");
 
   } catch (error) {
+    showLogin();
+    showLoginError("Sign-out failed. Sign in again to retry before leaving this device.");
 
     console.error(
       "Unexpected sign out error:",
@@ -15885,10 +15915,56 @@ document.addEventListener(
 // SHOW ADMIN VIEW
 // =========================================================
 
+function showAgentPortalView(requestedView) {
+  const view = canOpenPortalView("agent", requestedView) ? requestedView : defaultPortalView("agent");
+  if (!document.getElementById("agentPortalView").hidden && currentView === view) {
+    updateAdminViewHash(view, true);
+    return;
+  }
+  clearAgentView();
+  const generation = agentViewGeneration;
+  currentView = view;
+  updateAdminViewHash(view, true);
+  adminViews.forEach(section => {
+    section.hidden = true;
+    section.classList.remove("active");
+  });
+  adminNavItems.forEach(button => {
+    button.classList.toggle("active", button.dataset.adminView === view);
+  });
+  adminPageTitle.textContent = getViewTitle(view);
+  const section = document.getElementById("agentPortalView");
+  section.hidden = false;
+  section.classList.add("active");
+  document.getElementById("agentPortalHeading").textContent =
+    view === "content" ? "Select a client for content" : "Assigned clients";
+  const status = document.getElementById("agentPortalStatus");
+  const isCurrent = () => generation === agentViewGeneration && portalRole === "agent";
+  const onDenied = () => { if (isCurrent()) showUnauthorized(); };
+  import("./agent-view.js").then(async ({mountAgentView}) => {
+    if (!isCurrent()) return;
+    agentView = mountAgentView({
+      client: supabaseClient,
+      clients: document.getElementById("agentPortalClients"),
+      content: document.getElementById("agentPortalContent"),
+      status,
+      userId: currentUser.id,
+      onDenied,
+      showContent: view === "content"
+    });
+    await agentView.ready;
+  }).catch(onDenied);
+}
+
 function showAdminView(
   viewName,
   options = {}
 ) {
+  if (portalRole === "agent") {
+    showAgentPortalView(viewName);
+    return;
+  }
+  if (portalRole !== "admin") return;
   clearWorkforce();
   if (viewName === "workforce" && !workforceAllowed) viewName = "dashboard";
   if (viewName === "workforce") {
@@ -16019,6 +16095,12 @@ window.addEventListener(
     const nextView =
       getAdminViewFromHash();
 
+
+    if (portalRole === "agent") {
+      showAgentPortalView(nextView);
+      return;
+    }
+    if (portalRole !== "admin") return;
 
     const clientId =
       getAdminDetailIdFromHash(
@@ -16230,11 +16312,9 @@ async function restoreSession() {
       userData.user;
 
 
-    const authorized =
-      await checkAdminAccess();
-
-
-    if (!authorized) {
+    const role = await checkPortalAccess(currentUser.id);
+    if (!role) return;
+    if (role === "denied") {
 
       showUnauthorized();
 
@@ -16247,7 +16327,7 @@ async function restoreSession() {
   
 
 
-    showAdmin();
+    showPortal(role);
 
   } catch (error) {
 
@@ -16299,6 +16379,13 @@ supabaseClient
         return;
       }
 
+
+      if (session?.user && currentUser && session.user.id !== currentUser.id) {
+        hideAllRootViews();
+        currentUser = null;
+        setTimeout(restoreSession, 0);
+        return;
+      }
 
       if (
         session?.user

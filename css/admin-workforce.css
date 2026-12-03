@@ -70,3 +70,54 @@
 #agentWorkspace .agent-brand p{margin:6px 0 0;color:#d3bda9;font-size:.9rem}
 #workforceNav svg{flex-shrink:0}
 @media(max-width:600px){#agentWorkspace .agent-brand{gap:12px}#agentWorkspace .agent-brand img{width:64px;height:64px}}
+
+#adminApp [data-admin-view][hidden],
+#adminNotifications[hidden],
+#agentPortalView[hidden] { display: none !important; }
+
+.agent-portal-view {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #d8d3c9;
+  border-radius: 12px;
+  background: #faf8f3;
+}
+
+#agentPortalClients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-block: 1rem;
+}
+
+#agentPortalContent article {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid #d8d3c9;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+#agentPortalContent article p { white-space: pre-wrap; }
+
+#agentPortalContent form,
+#agentPortalContent label {
+  display: grid;
+  gap: .5rem;
+}
+
+#agentPortalContent form { margin-block: 1rem; }
+
+#agentPortalContent input,
+#agentPortalContent select,
+#agentPortalContent textarea {
+  width: 100%;
+  padding: .65rem;
+  font: inherit;
+  color: #24201d;
+  background: #fff;
+  border: 1px solid #aaa49a;
+  border-radius: 6px;
+}
+
+#agentPortalContent textarea { min-height: 7rem; }
+#agentPortalContent button { justify-self: start; }
